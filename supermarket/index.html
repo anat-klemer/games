@@ -25,7 +25,7 @@ label{font-weight:normal;font-size:18px}#err{min-height:28px;color:#b3151a}
 <button id="go">כניסה</button><div id="err" role="alert"></div></form>
 <script>
 // קובצי המשחק מוצפנים (AES-GCM). בלי הסיסמה אי אפשר לפתוח אותם, גם אם מורידים אותם
-const V='f695226d5042',SALT='6Vy9xucL5Vs7TcsFFQt2iQ==',ROUNDS=1000000,$=i=>document.getElementById(i),un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const V='6fb6c09f6ecf',SALT='x4sS0mCRpOu4EeNy+X8kXg==',ROUNDS=1000000,$=i=>document.getElementById(i),un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 // רווחים, ניקוד, סימנים נסתרים והמילה "סיסמה:" לא משנים: נשארות רק אותיות עבריות וספרות
 const clean=p=>p.normalize('NFKC').replace(/^\s*סיסמה\s*:/,'').replace(/[^\u05d0-\u05ea0-9]/g,'');
 async function keyOf(p){
