@@ -25,7 +25,7 @@ label{font-weight:normal;font-size:18px}#err{min-height:28px;color:#b3151a}
 <button id="go">כניסה</button><div id="err" role="alert"></div></form>
 <script>
 // קובצי המשחק מוצפנים (AES-GCM). בלי הסיסמה אי אפשר לפתוח אותם, גם אם מורידים אותם
-const V='6fb6c09f6ecf',SALT='x4sS0mCRpOu4EeNy+X8kXg==',ROUNDS=1000000,$=i=>document.getElementById(i),un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const V='786256b1a33e',SALT='m4NgjuHNHpKoWEKeRCRJcg==',ROUNDS=1000000,$=i=>document.getElementById(i),un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 // רווחים, ניקוד, סימנים נסתרים והמילה "סיסמה:" לא משנים: נשארות רק אותיות עבריות וספרות
 const clean=p=>p.normalize('NFKC').replace(/^\s*סיסמה\s*:/,'').replace(/[^\u05d0-\u05ea0-9]/g,'');
 async function keyOf(p){
@@ -50,7 +50,7 @@ $('gate').onsubmit=async e=>{
   }catch(x){console.error(x);$('err').textContent='הדף לא נטען. בדקו את החיבור לאינטרנט ונסו שוב.';$('go').disabled=false;return}
   $('p').value='';$('gate').hidden=true;$('load').hidden=false;document.title='תעלומת הסופרמרקט';
   try{
-    const size={"data.enc": 34667050, "code.enc": 8802424, "frame.enc": 338945},got={},all=Object.values(size).reduce((a,b)=>a+b);
+    const size={"data.enc": 36692517, "code.enc": 8809686, "frame.enc": 338945},got={},all=Object.values(size).reduce((a,b)=>a+b);
     const f=await Promise.all(Object.keys(size).map(async n=>open(key,n,await get(n,x=>{got[n]=x;$('fill').style.width=Object.values(got).reduce((a,b)=>a+b)/all*80+'%'}))));
     const [data,code,frame]=f,fetch0=window.fetch.bind(window),kept={'g/data':data,'g/code':code};
     window.fetch=async(u,o)=>{const s=String(u&&u.url||u);for(const k in kept)if(s.endsWith(k)){const b=kept[k];delete kept[k];return new Response(b,{status:200,headers:{'Content-Type':'application/octet-stream','Content-Length':String(b.byteLength)}})}return fetch0(u,o)};
