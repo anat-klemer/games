@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>כניסה למשחק</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#cfe6f2;font-family:Rubik,Arial,sans-serif;color:#1b2140}
+#c{width:100%;height:100%;display:block;outline:none;touch-action:none}
+#load,#gate{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#cfe6f2;font-size:28px;font-weight:bold;gap:20px;text-align:center;padding:20px}
+#gate{z-index:2;font-size:20px}#gate h1{margin:0;font-size:34px}[hidden]{display:none!important}
+#bar{width:min(420px,80vw);height:18px;border-radius:9px;background:#fff;overflow:hidden}#fill{height:100%;width:0;background:#2f7de1}
+#p{font:inherit;font-weight:normal;font-size:22px;width:min(420px,80vw);box-sizing:border-box;padding:12px 16px;border:3px solid #1b2140;border-radius:12px;text-align:center;background:#fff;color:#1b2140}
+#go{font:inherit;padding:12px 40px;border:0;border-radius:12px;background:#ffc21a;color:#1b2140;cursor:pointer}#go:disabled{opacity:.6}
+#p:focus-visible,#go:focus-visible,#show:focus-visible{outline:4px solid #2f7de1;outline-offset:2px}
+label{font-weight:normal;font-size:18px}#err{min-height:28px;color:#b3151a}
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="-1"></canvas>
+<div id="load" hidden><div id="msg">הסופר נטען...</div><div id="bar"><div id="fill"></div></div></div>
+<form id="gate"><h1>כניסה למשחק</h1><label for="p">הקלידו את הסיסמה שקיבלתם</label>
+<input id="p" type="password" autocomplete="off" autofocus>
+<label><input id="show" type="checkbox"> להציג את הסיסמה</label>
+<button id="go">כניסה</button><div id="err" role="alert"></div></form>
+<script>
+// קובצי המשחק מוצפנים (AES-GCM). בלי הסיסמה אי אפשר לפתוח אותם, גם אם מורידים אותם
+const V='f1dd405f5dea',SALT='+qF0ivohvccV/4cLT3koAQ==',ROUNDS=1000000,$=i=>document.getElementById(i),un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function keyOf(p){
+  const raw=new TextEncoder().encode(p.normalize('NFKC').trim().replace(/\s+/g,' '));
+  const k=await crypto.subtle.importKey('raw',raw,'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:un(SALT),iterations:ROUNDS},k,{name:'AES-GCM',length:256},false,['decrypt']);
+}
+async function get(name,onBytes){
+  const r=await fetch('g/'+name+'?v='+V);if(!r.ok)throw new Error('download '+r.status);
+  const parts=[],g=r.body.getReader();let n=0;for(;;){const{done,value}=await g.read();if(done)break;parts.push(value);n+=value.length;onBytes&&onBytes(n)}
+  return new Uint8Array(await new Blob(parts).arrayBuffer());
+}
+const open=(key,name,b)=>crypto.subtle.decrypt({name:'AES-GCM',iv:b.subarray(0,12),additionalData:new TextEncoder().encode(name)},key,b.subarray(12));
+$('show').onchange=e=>$('p').type=e.target.checked?'text':'password';
+$('gate').onsubmit=async e=>{
+  e.preventDefault();if($('go').disabled||!$('p').value.trim())return;$('go').disabled=true;$('err').textContent='בודקים...';
+  let key,app;
+  try{
+    if(!window.crypto||!crypto.subtle)throw new Error('no crypto');
+    key=await keyOf($('p').value);const b=await get('app.enc');
+    try{app=new TextDecoder().decode(await open(key,'app.enc',b))}catch(x){$('err').textContent='הסיסמה לא נכונה. בדקו את האותיות והרווחים ונסו שוב.';$('go').disabled=false;$('p').value='';$('p').focus();return}
+  }catch(x){console.error(x);$('err').textContent='הדף לא נטען. בדקו את החיבור לאינטרנט ונסו שוב.';$('go').disabled=false;return}
+  $('p').value='';$('gate').hidden=true;$('load').hidden=false;document.title='תעלומת הסופרמרקט';
+  try{
+    const size={"data.enc": 34667050, "code.enc": 8802424, "frame.enc": 338945},got={},all=Object.values(size).reduce((a,b)=>a+b);
+    const f=await Promise.all(Object.keys(size).map(async n=>open(key,n,await get(n,x=>{got[n]=x;$('fill').style.width=Object.values(got).reduce((a,b)=>a+b)/all*80+'%'}))));
+    const [data,code,frame]=f,fetch0=window.fetch.bind(window),kept={'g/data':data,'g/code':code};
+    window.fetch=async(u,o)=>{const s=String(u&&u.url||u);for(const k in kept)if(s.endsWith(k)){const b=kept[k];delete kept[k];return new Response(b,{status:200,headers:{'Content-Type':'application/octet-stream','Content-Length':String(b.byteLength)}})}return fetch0(u,o)};
+    window.frameUrl=URL.createObjectURL(new Blob([frame],{type:'text/javascript'}));
+    const s=document.createElement('script');s.textContent=app;document.body.append(s);
+  }catch(x){console.error(x);$('msg').textContent='המשחק לא נטען. נסו לרענן את הדף או לפתוח בדפדפן אחר.';$('bar').remove()}
+};
+</script>
+</body>
+</html>
